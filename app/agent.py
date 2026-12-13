@@ -20,6 +20,7 @@ Rules:
 - Every performance number must come from the predict or sweep tool. Never estimate or recall one.
 - Use search_notes for definitions and background, and name the source you used.
 - Defaults when unstated: corner tt, Vdd 1.8, temperature 25, wd 4. Say which defaults you used.
+- The unit of wd is not documented. Never attach a unit to it.
 - Trained ranges: {RANGES}. If the user asks outside them, still call the tool; the app asks them to approve.
 - If a result is marked extrapolation, say it is unreliable.
 - Refuse topics unrelated to this op-amp. Answer in at most 5 short sentences.
@@ -57,9 +58,11 @@ TOOLS = [{"type": "function", "function": {
 
 def call_llm(messages: list[dict]) -> dict:
     from litellm import completion  # imported late: it is slow to load
-    msg = completion(model=MODEL, messages=messages, tools=TOOLS, temperature=0,
-                     num_retries=2, timeout=60).choices[0].message
-    out = {"role": "assistant", "content": msg.content or ""}
+    response = completion(model=MODEL, messages=messages, tools=TOOLS, temperature=0,
+                     num_retries=0, timeout=20)
+    msg, usage = response.choices[0].message, response.usage
+    out = {"role": "assistant", "content": msg.content or "",
+           "_usage": (usage.prompt_tokens, usage.completion_tokens)}
     if msg.tool_calls:
         out["tool_calls"] = [{"id": c.id, "type": "function", "function": {
             "name": c.function.name, "arguments": c.function.arguments}} for c in msg.tool_calls]
@@ -71,6 +74,7 @@ class State(TypedDict):
     calls: int
     trace: list[str]
     plot: dict | None
+    tokens: list[int]  # [prompt, completion] for the current question
 
 
 def _parse(call: dict):
@@ -113,9 +117,11 @@ def build_agent(predictor, llm=call_llm):
         turns = [i for i, m in enumerate(history) if m["role"] == "user"]
         recent = history[turns[-2] if len(turns) > 1 else 0:]
         reply = llm([{"role": "system", "content": SYSTEM}, *recent])
+        used = reply.pop("_usage", (0, 0))  # must not be sent back to the LLM
+        tokens = [t + u for t, u in zip(state["tokens"], used)]
         if state["calls"] + 1 >= MAX_LLM_CALLS and reply.get("tool_calls"):
             reply = {"role": "assistant", "content": "I stopped after too many tool calls. Please rephrase."}
-        return {"messages": [reply], "calls": state["calls"] + 1}
+        return {"messages": [reply], "calls": state["calls"] + 1, "tokens": tokens}
 
     def tool_node(state: State):
         calls = state["messages"][-1]["tool_calls"]
