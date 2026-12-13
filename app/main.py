@@ -2,16 +2,22 @@ import json
 import os
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from .predictor import UNITS, Predictor
-from .schemas import RANGES, PredictRequest, SweepRequest
+load_dotenv()  # before importing the agent, which reads LLM_MODEL
+
+from . import chat  # noqa: E402
+from .agent import build_agent  # noqa: E402
+from .predictor import UNITS, Predictor  # noqa: E402
+from .schemas import RANGES, PredictRequest, SweepRequest  # noqa: E402
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.predictor = Predictor()  # load once, not on every request
+    app.state.agent = build_agent(app.state.predictor)
     yield
 
 
@@ -22,6 +28,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+app.include_router(chat.router)
 
 
 @app.get("/health")
