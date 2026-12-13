@@ -1,0 +1,7 @@
+.env
+
+.env
+models/*.pkl
+models/*.txt
+__pycache__/
+.pytest_cache/
