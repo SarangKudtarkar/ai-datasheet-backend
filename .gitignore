@@ -1,7 +1,22 @@
+# secrets
 .env
+.env.*
+!.env.example
 
-.env
-models/*.pkl
-models/*.txt
+# models
+models/*
+!models/.gitkeep
+*.pkl
+
+# Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.venv/
+venv/
+
+# logs and editor files
+*.log
+.vscode/
+.idea/
+*:Zone.Identifier
