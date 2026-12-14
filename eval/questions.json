@@ -1,0 +1,22 @@
+[
+ {"q": "Why is a capacitor placed across the second stage?", "expect": ["Miller compensation"]},
+ {"q": "How do I get rid of the right half plane zero?", "expect": ["Nulling resistor"]},
+ {"q": "Which blocks make up this kind of amplifier?", "expect": ["Two-stage topology"]},
+ {"q": "What happens to gain if I use longer transistors?", "expect": ["Open-loop gain"]},
+ {"q": "What limits how fast the amplifier is for small signals?", "expect": ["Gain-bandwidth trade-off", "DC gain and UGB"]},
+ {"q": "Why does my step response ring?", "expect": ["Phase margin", "Phase margin and gain margin"]},
+ {"q": "What is gain margin?", "expect": ["Gain margin", "Phase margin and gain margin"]},
+ {"q": "What restricts the output for a large step?", "expect": ["Slew rate"]},
+ {"q": "How long until the output is accurate after a jump?", "expect": ["Settling time"]},
+ {"q": "Why are the rising and falling edges unequal?", "expect": ["Rise and fall time"]},
+ {"q": "How much energy does the circuit burn when idle?", "expect": ["Power consumption"]},
+ {"q": "Can it drive a resistive load?", "expect": ["Output resistance", "Short-circuit current"]},
+ {"q": "What is CMRR?", "expect": ["Common-mode rejection", "CMRR, PSRR and noise"]},
+ {"q": "Does ripple on the rail show up at the output?", "expect": ["Power supply rejection", "CMRR, PSRR and noise"]},
+ {"q": "How can I reduce 1/f noise?", "expect": ["Thermal and flicker noise"]},
+ {"q": "Which stage matters most for noise at the input?", "expect": ["Input-referred noise"]},
+ {"q": "What happens when the chip gets hot?", "expect": ["Temperature effects"]},
+ {"q": "What does sf mean?", "expect": ["Process corners"]},
+ {"q": "Is there a problem running at low voltage?", "expect": ["Supply voltage effects"]},
+ {"q": "Can I trust these predictions for tapeout?", "expect": ["Accuracy and use"]}
+]
