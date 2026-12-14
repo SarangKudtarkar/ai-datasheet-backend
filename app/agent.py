@@ -7,7 +7,7 @@ from typing import Annotated, TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, model_validator
 
 from . import retrieval
 from .predictor import UNITS
@@ -18,20 +18,33 @@ MAX_LLM_CALLS = 4  # stops endless tool loops
 SYSTEM = f"""You are the assistant for an AI datasheet of a two-stage op-amp.
 Rules:
 - Every performance number must come from the predict or sweep tool. Never estimate or recall one.
-- Use search_notes for definitions and background, and name the source you used.
+- For definitions, background, accuracy or reliability questions, call search_notes first and name the source.
+- Do not work out rates, differences or ratios yourself. Quote only values the tools return.
+- Do not say what wd physically is or does unless the notes say so.
 - Defaults when unstated: corner tt, Vdd 1.8, temperature 25, wd 4. Say which defaults you used.
 - The unit of wd is not documented. Never attach a unit to it.
-- Trained ranges: {RANGES}. If the user asks outside them, still call the tool; the app asks them to approve.
+- Trained ranges: {RANGES}. If the user asks outside them, call the tool anyway. Never ask for permission in text: the app shows the approval buttons.
 - If a result is marked extrapolation, say it is unreliable.
 - Refuse topics unrelated to this op-amp. Answer in at most 5 short sentences.
 Outputs and units: {UNITS}"""
 
 
+DEFAULTS = {"corner": "tt", "Vdd": 1.8, "temperature": 25.0, "wd": 4.0}
+
+
 class Point(BaseModel):
-    corner: Corner = "tt"
-    Vdd: float = 1.8
-    temperature: float = 25
-    wd: float = 4
+    # null is allowed because LLMs often send it for inputs they leave unset
+    corner: Corner | None = None
+    Vdd: float | None = None
+    temperature: float | None = None
+    wd: float | None = None
+
+    @model_validator(mode="after")
+    def fill_defaults(self):
+        for name, value in DEFAULTS.items():
+            if getattr(self, name) is None:
+                setattr(self, name, value)
+        return self
 
 
 class Sweep(Point):
@@ -151,6 +164,7 @@ def build_agent(predictor, llm=call_llm):
                         "points": [{"inputs": r, "outputs": o} for r, o in zip(rows, outs)]}
                 result = {"variable": a.variable, "output": a.output, "unit": UNITS[a.output],
                           "min": _sig(min(ys)), "max": _sig(max(ys)),
+                          "change_start_to_end": _sig(ys[-1] - ys[0]),
                           "samples": [[xs[i], _sig(ys[i])] for i in range(0, 25, 4)]}
             if extrapolating and approved and not error:
                 result = {**result, "extrapolation": True}

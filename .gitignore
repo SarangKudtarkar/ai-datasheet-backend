@@ -21,3 +21,4 @@ venv/
 .idea/
 *:Zone.Identifier
 logs/
+eval/results/

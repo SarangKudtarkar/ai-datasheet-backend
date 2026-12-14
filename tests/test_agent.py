@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import guard, rag
-from app.agent import build_agent
+from app.agent import TOOLS, build_agent
 from app.main import app
 
 
@@ -123,3 +123,14 @@ def test_request_log_has_tokens_but_no_question(client, tmp_path):
     row = json.loads(line)
     assert (row["prompt_tokens"], row["completion_tokens"], row["tools"]) == (200, 40, ["predict"])
     assert "gain question" not in line
+
+
+def test_null_arguments_use_defaults(client):
+    use(client, scripted("sweep", {"variable": "wd", "output": "PSRR", "wd": None, "temperature": 85}))
+    point = ask(client)["plot"]["points"][0]["inputs"]
+    assert (point["temperature"], point["Vdd"], point["corner"]) == (85, 1.8, "tt")
+
+
+def test_tool_schema_accepts_null():
+    sweep = next(t["function"] for t in TOOLS if t["function"]["name"] == "sweep")
+    assert {"type": "null"} in sweep["parameters"]["properties"]["wd"]["anyOf"]
