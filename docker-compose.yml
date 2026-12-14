@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:5000:5000"]
+    volumes:
+      - ./models:/srv/models:ro
+      - logs:/srv/logs
+  ui:
+    build: ${UI_DIR:-../ai-datasheet-ui}
+    ports: ["127.0.0.1:4200:80"]
+    depends_on: [api]
+volumes:
+  logs:

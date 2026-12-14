@@ -21,6 +21,7 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok", "models": 17}
 
 
+@pytest.mark.real_models
 def test_matches_saved_results(client):
     """Regression check against earlier model output, not against HSPICE."""
     ref = pd.read_csv(Path(__file__).parent / "fixtures" / "variation_testing_results.csv")

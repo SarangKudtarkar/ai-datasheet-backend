@@ -33,6 +33,7 @@ def ask(client, **extra):
     return client.post("/v1/chat", json={"message": "gain question", **extra}).json()
 
 
+@pytest.mark.real_models
 def test_numbers_come_from_models(client):
     use(client, scripted("predict", {"Vdd": 1.8, "temperature": 30, "wd": 4}))
     r = ask(client)

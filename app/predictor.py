@@ -7,16 +7,10 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
 
+from .units import UNITS
+
 MODEL_DIR = Path(os.getenv("MODEL_DIR", Path(__file__).resolve().parent.parent / "models"))
 CORNERS = {"ss": 1, "tt": 2, "ff": 3, "sf": 4, "fs": 5}
-# Same order as the old API. Units are the ones the Angular UI shows.
-UNITS = {
-    "DC_Gain": "dB", "Power": "W", "CM_Gain": "dB", "CMRR": "dB", "PSRR": "dB",
-    "ShortCircuitCurrent": "A", "Rout": "ohm", "UGB": "Hz", "Phase_Margin": "deg",
-    "Gain_Margin": "dB", "FallTime": "s", "RiseTime": "s", "SlewRate": "V/s",
-    "SettlingTime": "s", "Input_Referred_Noise": "V2/Hz",
-    "Output_Referred_Noise": "V2/Hz", "NF": "dB",
-}
 
 
 class Predictor:
