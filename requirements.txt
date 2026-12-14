@@ -10,3 +10,5 @@ httpx
 langgraph
 litellm
 python-dotenv
+fastembed
+qdrant-client

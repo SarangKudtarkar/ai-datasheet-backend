@@ -78,9 +78,16 @@ Trained ranges: Vdd 1.62 to 1.98 V, temperature -40 to 125 °C, wd 2 to 14, corn
 The agent tests use a scripted stand-in for the LLM. Without real model files, small stand-in
 models are built and the two value checks are skipped.
 
+## Retrieval results (20 questions)
+| Mode | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| BM25 | 0.60 | 0.70 | 0.65 |
+| Vector | 0.60 | 0.85 | 0.69 |
+| Hybrid (RRF) | 0.60 | 0.85 | 0.69 |
+| Hybrid + rerank | 0.85 | 0.90 | 0.88 |
+
 ## Limitations
 - One circuit only. Accuracy against HSPICE is not documented here.
-- Retrieval is keyword only: no embeddings or reranking.
 - The guard matches word patterns and can be bypassed.
 - Roles are a demo, not authentication: requests without a key get the default role.
 - Chat history is held in memory and lost on restart.

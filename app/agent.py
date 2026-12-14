@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, ValidationError
 
-from . import rag
+from . import retrieval
 from .predictor import UNITS
 from .schemas import RANGES, Corner
 
@@ -137,7 +137,7 @@ def build_agent(predictor, llm=call_llm):
             elif extrapolating and not approved:
                 result = {"error": "The user declined to run outside the trained ranges."}
             elif name == "search_notes":
-                result = rag.search(a.query) or {"error": "nothing found in the notes"}
+                result = retrieval.search(a.query) or {"error": "nothing found in the notes"}
             elif name == "predict":
                 out = predictor.predict([a.model_dump()])[0]
                 result = {"inputs": a.model_dump(), "outputs": {k: _sig(v) for k, v in out.items()}}

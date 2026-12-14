@@ -11,12 +11,17 @@ def _tokens(text: str) -> list[str]:
     return re.findall(r"[a-z0-9_]+", text.lower())
 
 
-def search(query: str, k: int = 3) -> list[dict]:
+def load_chunks() -> list[dict]:
     """Each '## ' section of each note is one chunk. Re-read on every call, so edits apply at once."""
     chunks = []
     for path in sorted(NOTES_DIR.glob("*.md")):
         for part in re.split(r"(?m)^## ", path.read_text(encoding="utf-8"))[1:]:
             chunks.append({"source": f"{path.name}: {part.splitlines()[0].strip()}", "text": part.strip()})
+    return chunks
+
+
+def search(query: str, k: int = 3) -> list[dict]:
+    chunks = load_chunks()
     if not chunks:
         return []
     docs = [Counter(_tokens(c["text"])) for c in chunks]
